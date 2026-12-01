@@ -5,7 +5,7 @@
     $siteName = $s->text('identity.site_name', $locale, true);
     $shortName = $s->text('identity.short_name', $locale, true);
     $seo = $seo ?? [];
-    $pageTitle = trim(($seo['title'] ?? '') . (isset($seo['title']) ? ' | ' : '') . $siteName);
+    $pageTitle = (blank($seo['title'] ?? null) || ($seo['title'] ?? null) === $siteName) ? $siteName : $seo['title'] . ' | ' . $siteName;
     $noindex = ($seo['noindex'] ?? false) || ($preview ?? false) || config('wisal.noindex') || $s->get('editorial.noindex');
     $header = \App\Support\Site::menu('header', $locale);
     $footer = \App\Support\Site::menu('footer', $locale);

@@ -1,59 +1,52 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# منصة جمعية وصال المجتمعية — الإصدار الأول
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+منصة لجمعية مجتمعية تخدم أهالي وسكان أبحر الشمالية وأبحر الجنوبية في جدة. تتكون من موقع عام بالعربية والإنجليزية، ولوحة إدارة كاملة لإدارة المحتوى والبرامج والفعاليات والتسجيلات والمستفيدين والصلاحيات والهوية.
 
-## About Laravel
+- **الموقع المنشور (نطاق فرعي مؤقت):** https://wisal.azzam.cc. ينتظر إصدار شهادة SSL، انظر `docs/DEPLOYMENT.md`.
+- **لوحة الإدارة:** `/admin`
+- **التقنيات:** Laravel 12.74، وFilament 5.12، وLivewire 4.4، وSpatie Permission 6.25، وTailwind 4، وAlpine 3، وMySQL أو MariaDB. التفاصيل في `docs/ARCHITECTURE.md`.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## الوثائق
+| الملف | المحتوى |
+|---|---|
+| `docs/ARCHITECTURE.md` | القرار التقني، والوحدات، ومخطط قاعدة البيانات، واستخدام JSON، والأمان، ونقاط التوسع |
+| `docs/PERMISSIONS.md` | مصفوفة الصلاحيات وقواعد الأمان الثابتة |
+| `docs/ADMIN_GUIDE_AR.md` | دليل استخدام المدير بالعربية |
+| `docs/DEPLOYMENT.md` | النشر، والخطوات المتبقية، والمجدول، والنسخ والاستعادة، والانتقال للنطاق الرئيسي، وتقدير الموارد |
+| `docs/TEST_RESULTS.md` | نتائج الاختبارات الآلية واختبار المتصفح |
+| `docs/ROADMAP.md` | التوسعات المقترحة للمرحلة الثانية |
+| `docs/screenshots/` | صور الواجهات (موقع ولوحة، عربي وإنجليزي، جوال وحاسوب) |
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## التشغيل محليًا
+```bash
+cp .env.example .env            # ثم عدّل: APP_ENV=local, APP_DEBUG=true, APP_URL=http://localhost:8000, بيانات القاعدة
+composer install
+npm ci && npm run build
+php artisan key:generate
+php artisan migrate --seed       # بيانات أساسية آمنة للإنتاج: أدوار، وصفحات النظام، وقوائم، وفئات
+php artisan db:seed --class=DemoSeeder   # اختياري: بيانات تجريبية موسومة (مرفوض في الإنتاج)
+php artisan storage:link
+php artisan wisal:create-admin --email=you@example.com   # يطبع رابط تعيين كلمة مرور لمرة واحدة
+php artisan serve
+```
+مفتاح النسخ الاحتياطي يُولَّد بالأمر `php artisan wisal:backup-key`.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## الاختبارات
+```bash
+# تحتاج قاعدة MySQL أو MariaDB باسم wisal_test (انظر phpunit.xml)
+php artisan test
+# اختبار المتصفح (Playwright): يتطلب خادمًا محليًا وبيانات تجريبية
+node tests/browser/acceptance.js
+```
 
-## Learning Laravel
+## إنشاء أول مالك تقني بأمان
+لا توجد كلمة مرور ثابتة في المشروع. نفّذ `php artisan wisal:create-admin --email=...`، فيُطبع رابط لمرة واحدة ينتهي خلال ثلاثة أيام. عند أول دخول في الإنتاج تُفرض المصادقة الثنائية (`WISAL_MFA_REQUIRED=true`).
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
-
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-## Laravel Sponsors
-
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
-
-### Premium Partners
-
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## الأوامر المخصصة
+| الأمر | الوظيفة |
+|---|---|
+| `wisal:create-admin` | إنشاء أو ترقية مالك تقني مع رابط تعيين كلمة المرور |
+| `wisal:backup` | نسخة مشفرة للقاعدة والملفات، ثم التحقق، ثم حذف النسخ الأقدم |
+| `wisal:backup-restore {path} --connection=restore_test` | استعادة نسخة إلى قاعدة معزولة |
+| `wisal:backup-key` | توليد مفتاح التشفير |
+| `wisal:purge-demo` | حذف كل البيانات التجريبية |

@@ -21,7 +21,10 @@ class AuditLogResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedFingerPrint;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'system';
+    public static function getNavigationGroup(): ?string
+    {
+        return __('admin.nav.system');
+    }
 
     protected static ?int $navigationSort = 1;
 
@@ -84,7 +87,7 @@ class AuditLogResource extends Resource
             TextColumn::make('subject_type')->label(__('admin.audit.subject'))->formatStateUsing(fn ($state, AuditLog $r) => $state . ' #' . $r->subject_id)->placeholder('—'),
             TextColumn::make('ip_address')->label('IP')->toggleable(isToggledHiddenByDefault: true),
         ])->defaultSort('created_at', 'desc')
-            ->modifyQueryUsing(fn ($q) => $q->with('user'))
+            ->modifyQueryUsing(fn ($query) => $query->with('user'))
             ->filters([
                 SelectFilter::make('action')->label(__('admin.audit.action'))->options(fn () => AuditLog::query()->distinct()->orderBy('action')->pluck('action', 'action')->all())->searchable(),
                 SelectFilter::make('user_id')->label(__('admin.fields.user'))->relationship('user', 'name'),

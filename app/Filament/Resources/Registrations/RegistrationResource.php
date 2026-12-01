@@ -38,7 +38,10 @@ class RegistrationResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'registrations';
+    public static function getNavigationGroup(): ?string
+    {
+        return __('admin.nav.registrations');
+    }
 
     protected static ?int $navigationSort = 1;
 
@@ -89,7 +92,7 @@ class RegistrationResource extends Resource
             ->columns([
                 TextColumn::make('reference')->label(__('admin.registrations.reference'))->searchable()->copyable()->weight('bold'),
                 TextColumn::make('beneficiary.full_name')->label(__('admin.beneficiaries.name'))
-                    ->searchable(query: fn (Builder $q, string $s) => $q->whereHas('beneficiary', fn ($b) => $b->where('full_name', 'like', "%$s%")->orWhere('phone', 'like', '%' . (Phone::normalize($s) ?? $s) . '%'))),
+                    ->searchable(query: fn (Builder $query, string $search) => $query->whereHas('beneficiary', fn ($b) => $b->where('full_name', 'like', "%$search%")->orWhere('phone', 'like', '%' . (Phone::normalize($search) ?? $search) . '%'))),
                 TextColumn::make('beneficiary.phone')->label(__('admin.beneficiaries.phone'))->formatStateUsing(fn ($state) => Phone::display($state))->toggleable(),
                 TextColumn::make('offering')->label(__('admin.registrations.offering'))->state(fn (Registration $r) => $r->offeringTitle('ar'))->wrap(),
                 TextColumn::make('status')->label(__('admin.registrations.status'))->badge()->sortable(),
@@ -113,7 +116,7 @@ class RegistrationResource extends Resource
                 Filter::make('created')->schema([
                     DatePicker::make('from')->label(__('admin.fields.from')),
                     DatePicker::make('until')->label(__('admin.fields.until')),
-                ])->query(fn (Builder $q, array $data) => $q
+                ])->query(fn (Builder $query, array $data) => $query
                     ->when($data['from'] ?? null, fn ($q, $v) => $q->whereDate('created_at', '>=', $v))
                     ->when($data['until'] ?? null, fn ($q, $v) => $q->whereDate('created_at', '<=', $v))),
             ])

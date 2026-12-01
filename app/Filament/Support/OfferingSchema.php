@@ -39,7 +39,7 @@ class OfferingSchema
         $dates = $isEvent
             ? [
                 Select::make('program_id')->label(__('admin.events.program'))->relationship('program', 'slug')
-                    ->getOptionLabelFromRecordUsing(fn ($r) => $r->tr('title', 'ar'))->searchable()->preload(),
+                    ->getOptionLabelFromRecordUsing(fn (\Illuminate\Database\Eloquent\Model $option) => $option->tr('title', 'ar'))->searchable()->preload(),
                 DateTimePicker::make('starts_at')->label(__('admin.fields.starts_at'))->required()->seconds(false),
                 DateTimePicker::make('ends_at')->label(__('admin.fields.ends_at'))->seconds(false)->afterOrEqual('starts_at'),
             ]
@@ -61,12 +61,12 @@ class OfferingSchema
                     ]),
                     Tab::make(__('admin.programs.tab_targeting'))->schema([
                         Select::make('category_id')->label(__('admin.fields.category'))
-                            ->relationship('category', 'slug', fn (Builder $q) => $q->where('scope', 'program'))
+                            ->relationship('category', 'slug', fn (Builder $query) => $query->where('scope', 'program'))
                             ->getOptionLabelFromRecordUsing(fn (Category $c) => $c->label('ar'))->preload()->searchable(),
                         CheckboxList::make('audiences')->label(__('admin.fields.audiences'))
-                            ->relationship('audiences', 'slug')->getOptionLabelFromRecordUsing(fn ($r) => $r->label('ar'))->columns(3),
+                            ->relationship('audiences', 'slug')->getOptionLabelFromRecordUsing(fn (\Illuminate\Database\Eloquent\Model $option) => $option->label('ar'))->columns(3),
                         Select::make('neighborhoods')->label(__('admin.fields.neighborhoods'))->multiple()
-                            ->relationship('neighborhoods', 'slug')->getOptionLabelFromRecordUsing(fn ($r) => $r->label('ar'))->preload()
+                            ->relationship('neighborhoods', 'slug')->getOptionLabelFromRecordUsing(fn (\Illuminate\Database\Eloquent\Model $option) => $option->label('ar'))->preload()
                             ->helperText(__('admin.programs.neighborhoods_help')),
                         Bilingual::text('location_name', __('admin.fields.location_name')),
                         TextInput::make('location_url')->label(__('admin.fields.location_url'))->url()->maxLength(500),
@@ -99,7 +99,7 @@ class OfferingSchema
                         Toggle::make('is_featured')->label(__('admin.fields.is_featured')),
                         TextInput::make('sort')->label(__('admin.fields.sort'))->numeric()->default(0),
                         Select::make('assignedUsers')->label(__('admin.programs.assigned_users'))->multiple()
-                            ->relationship('assignedUsers', 'name', fn (Builder $q) => $q->where('is_active', true))
+                            ->relationship('assignedUsers', 'name', fn (Builder $query) => $query->where('is_active', true))
                             ->preload()->helperText(__('admin.programs.assigned_help'))
                             ->visible(fn () => auth()->user()->can('registrations.view_all')),
                     ]),
@@ -113,7 +113,7 @@ class OfferingSchema
         return $table
             ->columns(array_filter([
                 TextColumn::make('title.ar')->label(__('admin.fields.title'))->wrap()
-                    ->searchable(query: fn (Builder $q, string $s) => $q->where('title->ar', 'like', "%$s%")->orWhere('title->en', 'like', "%$s%")->orWhere('slug', 'like', "%$s%"))
+                    ->searchable(query: fn (Builder $query, string $search) => $query->where('title->ar', 'like', "%$search%")->orWhere('title->en', 'like', "%$search%")->orWhere('slug', 'like', "%$search%"))
                     ->description(fn (Model $r) => $r->is_demo ? __('admin.demo_badge') : null),
                 $isEvent ? TextColumn::make('starts_at')->label(__('admin.fields.starts_at'))->dateTime('Y-m-d H:i')->sortable()
                     : TextColumn::make('kind')->label(__('admin.programs.kind'))->formatStateUsing(fn ($state) => __('admin.programs.kind_' . $state))->badge(),
@@ -126,7 +126,7 @@ class OfferingSchema
                 TextColumn::make('registrations_count')->label(__('admin.programs.requests'))->sortable(),
                 Publishing::translationColumn(),
             ]))
-            ->modifyQueryUsing(fn (Builder $q) => $q->with('category')->withCount([
+            ->modifyQueryUsing(fn (Builder $query) => $query->with('category')->withCount([
                 'registrations',
                 'registrations as accepted_count' => fn ($r) => $r->where('status', 'accepted'),
             ]))
@@ -134,9 +134,9 @@ class OfferingSchema
             ->filters(array_filter([
                 SelectFilter::make('status')->label(__('admin.publishing.status'))->options(ContentStatus::class),
                 $isEvent ? null : SelectFilter::make('kind')->label(__('admin.programs.kind'))->options(['program' => __('admin.programs.kind_program'), 'service' => __('admin.programs.kind_service')]),
-                SelectFilter::make('category_id')->label(__('admin.fields.category'))->relationship('category', 'slug')->getOptionLabelFromRecordUsing(fn ($r) => $r->label('ar')),
-                SelectFilter::make('audiences')->label(__('admin.fields.audiences'))->relationship('audiences', 'slug')->getOptionLabelFromRecordUsing(fn ($r) => $r->label('ar'))->multiple(),
-                SelectFilter::make('neighborhoods')->label(__('admin.fields.neighborhoods'))->relationship('neighborhoods', 'slug')->getOptionLabelFromRecordUsing(fn ($r) => $r->label('ar'))->multiple(),
+                SelectFilter::make('category_id')->label(__('admin.fields.category'))->relationship('category', 'slug')->getOptionLabelFromRecordUsing(fn (\Illuminate\Database\Eloquent\Model $option) => $option->label('ar')),
+                SelectFilter::make('audiences')->label(__('admin.fields.audiences'))->relationship('audiences', 'slug')->getOptionLabelFromRecordUsing(fn (\Illuminate\Database\Eloquent\Model $option) => $option->label('ar'))->multiple(),
+                SelectFilter::make('neighborhoods')->label(__('admin.fields.neighborhoods'))->relationship('neighborhoods', 'slug')->getOptionLabelFromRecordUsing(fn (\Illuminate\Database\Eloquent\Model $option) => $option->label('ar'))->multiple(),
                 TrashedFilter::make(),
             ]))
             ->recordActions([

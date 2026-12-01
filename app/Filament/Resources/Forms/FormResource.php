@@ -30,7 +30,10 @@ class FormResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedQueueList;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'programs';
+    public static function getNavigationGroup(): ?string
+    {
+        return __('admin.nav.programs');
+    }
 
     protected static ?int $navigationSort = 3;
 

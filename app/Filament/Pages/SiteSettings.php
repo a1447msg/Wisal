@@ -34,7 +34,10 @@ class SiteSettings extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSwatch;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'settings';
+    public static function getNavigationGroup(): ?string
+    {
+        return __('admin.nav.settings');
+    }
 
     protected static ?int $navigationSort = 1;
 

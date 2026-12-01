@@ -41,7 +41,10 @@ class PageResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentText;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'content';
+    public static function getNavigationGroup(): ?string
+    {
+        return __('admin.nav.content');
+    }
 
     protected static ?int $navigationSort = 1;
 
@@ -75,6 +78,7 @@ class PageResource extends Resource
                                 . (($state['is_visible'] ?? true) ? '' : ' (' . __('admin.blocks.hidden') . ')')
                             ))
                             ->addActionLabel(__('admin.pages.add_block'))
+                            ->defaultItems(0)
                             ->columnSpanFull(),
                     ]),
                     Tab::make(__('admin.pages.tab_seo'))->schema([
@@ -93,7 +97,7 @@ class PageResource extends Resource
                             ->unique(ignoreRecord: true, modifyRuleUsing: fn (Unique $rule, callable $get) => $rule->where('parent_id', $get('parent_id'))->whereNull('deleted_at'))
                             ->helperText(__('admin.pages.slug_help')),
                         Select::make('parent_id')->label(__('admin.fields.parent'))
-                            ->relationship('parent', 'slug', fn (Builder $q, ?Page $record) => $q->when($record, fn ($q) => $q->whereKeyNot($record->id)))
+                            ->relationship('parent', 'slug', fn (Builder $query, ?Page $record) => $query->when($record, fn ($query) => $query->whereKeyNot($record->id)))
                             ->getOptionLabelFromRecordUsing(fn (Page $p) => $p->tr('title', 'ar') . ' (/' . $p->path() . ')')
                             ->searchable()->preload()
                             ->disabled(fn (?Page $record) => $record?->isSystem()),
@@ -108,7 +112,7 @@ class PageResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('title.ar')->label(__('admin.fields.title'))->searchable(query: fn (Builder $q, string $search) => $q->where('title->ar', 'like', "%$search%")->orWhere('title->en', 'like', "%$search%"))
+                TextColumn::make('title.ar')->label(__('admin.fields.title'))->searchable(query: fn (Builder $query, string $search) => $query->where('title->ar', 'like', "%$search%")->orWhere('title->en', 'like', "%$search%"))
                     ->description(fn (Page $r) => '/' . $r->path()),
                 TextColumn::make('system_key')->label(__('admin.pages.type'))->badge()
                     ->formatStateUsing(fn ($state) => $state ? __('admin.pages.system') : __('admin.pages.custom'))->default(null)->placeholder(__('admin.pages.custom')),

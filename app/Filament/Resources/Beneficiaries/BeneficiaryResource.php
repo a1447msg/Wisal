@@ -32,7 +32,10 @@ class BeneficiaryResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUsers;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'registrations';
+    public static function getNavigationGroup(): ?string
+    {
+        return __('admin.nav.registrations');
+    }
 
     protected static ?int $navigationSort = 2;
 
@@ -60,8 +63,8 @@ class BeneficiaryResource extends Resource
                         }
                     }),
                 TextInput::make('email')->label(__('admin.fields.email'))->email()->maxLength(150),
-                Select::make('neighborhood_id')->label(__('admin.fields.neighborhood'))->relationship('neighborhood', 'slug')->getOptionLabelFromRecordUsing(fn ($r) => $r->label('ar'))->preload(),
-                Select::make('age_group_id')->label(__('admin.fields.age_group'))->relationship('ageGroup', 'slug')->getOptionLabelFromRecordUsing(fn ($r) => $r->label('ar'))->preload(),
+                Select::make('neighborhood_id')->label(__('admin.fields.neighborhood'))->relationship('neighborhood', 'slug')->getOptionLabelFromRecordUsing(fn (\Illuminate\Database\Eloquent\Model $option) => $option->label('ar'))->preload(),
+                Select::make('age_group_id')->label(__('admin.fields.age_group'))->relationship('ageGroup', 'slug')->getOptionLabelFromRecordUsing(fn (\Illuminate\Database\Eloquent\Model $option) => $option->label('ar'))->preload(),
                 TextInput::make('guardian_name')->label(__('site.form.guardian_name'))->maxLength(120),
                 TextInput::make('guardian_phone')->label(__('site.form.guardian_phone'))->tel()
                     ->formatStateUsing(fn ($state) => Phone::display($state))->dehydrateStateUsing(fn ($state) => Phone::normalize($state)),
@@ -102,17 +105,17 @@ class BeneficiaryResource extends Resource
             ->columns([
                 TextColumn::make('full_name')->label(__('admin.beneficiaries.name'))->searchable(),
                 TextColumn::make('phone')->label(__('admin.beneficiaries.phone'))->formatStateUsing(fn ($state) => Phone::display($state))
-                    ->searchable(query: fn (Builder $q, string $s) => $q->where('phone', 'like', '%' . (Phone::normalize($s) ?? $s) . '%')),
+                    ->searchable(query: fn (Builder $query, string $search) => $query->where('phone', 'like', '%' . (Phone::normalize($search) ?? $search) . '%')),
                 TextColumn::make('neighborhood.name.ar')->label(__('admin.fields.neighborhood'))->placeholder('—'),
                 TextColumn::make('ageGroup.name.ar')->label(__('admin.fields.age_group'))->placeholder('—')->toggleable(),
                 TextColumn::make('registrations_count')->label(__('admin.registrations.plural'))->counts('registrations')->sortable(),
                 TextColumn::make('created_at')->label(__('admin.fields.created_at'))->date('Y-m-d')->sortable(),
             ])
-            ->modifyQueryUsing(fn (Builder $q) => $q->with(['neighborhood', 'ageGroup']))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['neighborhood', 'ageGroup']))
             ->defaultSort('created_at', 'desc')
             ->filters([
-                SelectFilter::make('neighborhood_id')->label(__('admin.fields.neighborhood'))->relationship('neighborhood', 'slug')->getOptionLabelFromRecordUsing(fn ($r) => $r->label('ar')),
-                SelectFilter::make('age_group_id')->label(__('admin.fields.age_group'))->relationship('ageGroup', 'slug')->getOptionLabelFromRecordUsing(fn ($r) => $r->label('ar')),
+                SelectFilter::make('neighborhood_id')->label(__('admin.fields.neighborhood'))->relationship('neighborhood', 'slug')->getOptionLabelFromRecordUsing(fn (\Illuminate\Database\Eloquent\Model $option) => $option->label('ar')),
+                SelectFilter::make('age_group_id')->label(__('admin.fields.age_group'))->relationship('ageGroup', 'slug')->getOptionLabelFromRecordUsing(fn (\Illuminate\Database\Eloquent\Model $option) => $option->label('ar')),
                 TernaryFilter::make('anonymized')->label(__('admin.beneficiaries.anonymized'))->nullable()->attribute('anonymized_at'),
             ])
             ->recordActions([

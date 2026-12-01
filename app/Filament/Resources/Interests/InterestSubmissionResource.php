@@ -28,7 +28,10 @@ class InterestSubmissionResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedHandRaised;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'registrations';
+    public static function getNavigationGroup(): ?string
+    {
+        return __('admin.nav.registrations');
+    }
 
     protected static ?int $navigationSort = 3;
 

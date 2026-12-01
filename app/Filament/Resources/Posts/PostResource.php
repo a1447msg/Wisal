@@ -32,7 +32,10 @@ class PostResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedNewspaper;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'media';
+    public static function getNavigationGroup(): ?string
+    {
+        return __('admin.nav.media');
+    }
 
     protected static ?int $navigationSort = 1;
 
@@ -63,8 +66,8 @@ class PostResource extends Resource
                         TextInput::make('slug')->label(__('admin.fields.slug'))->required()->alphaDash()->maxLength(150)->unique(ignoreRecord: true)
                             ->default(fn () => now()->format('Ymd') . '-' . Str::lower(Str::random(4))),
                         Select::make('category_id')->label(__('admin.fields.category'))
-                            ->relationship('category', 'slug', fn (Builder $q) => $q->where('scope', 'post'))
-                            ->getOptionLabelFromRecordUsing(fn ($r) => $r->label('ar'))->preload(),
+                            ->relationship('category', 'slug', fn (Builder $query) => $query->where('scope', 'post'))
+                            ->getOptionLabelFromRecordUsing(fn (\Illuminate\Database\Eloquent\Model $option) => $option->label('ar'))->preload(),
                     ]),
                 ])->columnSpan(1),
             ])->columnSpanFull(),
@@ -75,7 +78,7 @@ class PostResource extends Resource
     {
         return $table->columns([
             TextColumn::make('title.ar')->label(__('admin.fields.title'))->wrap()
-                ->searchable(query: fn (Builder $q, string $s) => $q->where('title->ar', 'like', "%$s%")->orWhere('title->en', 'like', "%$s%")),
+                ->searchable(query: fn (Builder $query, string $search) => $query->where('title->ar', 'like', "%$search%")->orWhere('title->en', 'like', "%$search%")),
             Publishing::statusColumn(),
             TextColumn::make('published_at')->label(__('admin.publishing.published_at'))->dateTime('Y-m-d H:i')->sortable()->placeholder('—'),
             Publishing::translationColumn(),

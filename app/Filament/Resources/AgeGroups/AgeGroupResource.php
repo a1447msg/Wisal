@@ -25,7 +25,10 @@ class AgeGroupResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCake;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'taxonomies';
+    public static function getNavigationGroup(): ?string
+    {
+        return __('admin.nav.taxonomies');
+    }
 
     protected static ?int $navigationSort = 4;
 
@@ -56,7 +59,7 @@ class AgeGroupResource extends Resource
     public static function table(Table $table): Table
     {
         return $table->columns([
-            TextColumn::make('name.ar')->label(__('admin.fields.name'))->searchable(query: fn ($q, string $s) => $q->where('name->ar', 'like', "%$s%")),
+            TextColumn::make('name.ar')->label(__('admin.fields.name'))->searchable(query: fn ($query, string $search) => $query->where('name->ar', 'like', "%$search%")),
             TextColumn::make('name.en')->label('EN')->placeholder('—'),
             
             ToggleColumn::make('is_active')->label(__('admin.taxonomies.active'))->disabled(fn () => ! auth()->user()->can('taxonomies.update')),

@@ -15,7 +15,10 @@ class Reports extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChartBar;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'reports';
+    public static function getNavigationGroup(): ?string
+    {
+        return __('admin.nav.reports');
+    }
 
     protected string $view = 'filament.pages.reports';
 

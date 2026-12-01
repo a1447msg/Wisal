@@ -34,7 +34,11 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // N+1 guard: throws in tests, logs a warning locally, disabled in production.
         Model::preventLazyLoading(! $this->app->isProduction());
+        if (! $this->app->runningUnitTests()) {
+            Model::handleLazyLoadingViolationUsing(fn ($model, $relation) => logger()->warning('Lazy loading ' . $model::class . '::' . $relation));
+        }
         Model::preventSilentlyDiscardingAttributes(! $this->app->isProduction());
 
         Relation::enforceMorphMap([

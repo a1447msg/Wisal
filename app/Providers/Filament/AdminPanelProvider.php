@@ -51,16 +51,16 @@ class AdminPanelProvider extends PanelProvider
             ->databaseNotifications()
             ->databaseNotificationsPolling('60s')
             ->navigationGroups([
-                NavigationGroup::make('content')->label(fn () => __('admin.nav.content')),
-                NavigationGroup::make('programs')->label(fn () => __('admin.nav.programs')),
-                NavigationGroup::make('registrations')->label(fn () => __('admin.nav.registrations')),
-                NavigationGroup::make('media')->label(fn () => __('admin.nav.media')),
-                NavigationGroup::make('communication')->label(fn () => __('admin.nav.communication')),
-                NavigationGroup::make('taxonomies')->label(fn () => __('admin.nav.taxonomies'))->collapsed(),
-                NavigationGroup::make('users')->label(fn () => __('admin.nav.users')),
-                NavigationGroup::make('reports')->label(fn () => __('admin.nav.reports')),
-                NavigationGroup::make('settings')->label(fn () => __('admin.nav.settings')),
-                NavigationGroup::make('system')->label(fn () => __('admin.nav.system'))->collapsed(),
+                NavigationGroup::make(fn () => __('admin.nav.content')),
+                NavigationGroup::make(fn () => __('admin.nav.programs')),
+                NavigationGroup::make(fn () => __('admin.nav.registrations')),
+                NavigationGroup::make(fn () => __('admin.nav.media')),
+                NavigationGroup::make(fn () => __('admin.nav.communication')),
+                NavigationGroup::make(fn () => __('admin.nav.taxonomies'))->collapsed(),
+                NavigationGroup::make(fn () => __('admin.nav.users')),
+                NavigationGroup::make(fn () => __('admin.nav.reports')),
+                NavigationGroup::make(fn () => __('admin.nav.settings')),
+                NavigationGroup::make(fn () => __('admin.nav.system'))->collapsed(),
             ])
             ->userMenuItems([
                 Action::make('switch_locale')
@@ -87,8 +87,9 @@ class AdminPanelProvider extends PanelProvider
                 SubstituteBindings::class,
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
-                SetAdminLocale::class,
-            ], isPersistent: true)
+            ])
+            // Only the locale middleware must also run on Livewire update requests.
+            ->middleware([SetAdminLocale::class], isPersistent: true)
             ->authMiddleware([
                 Authenticate::class,
             ]);

@@ -27,7 +27,10 @@ class DocumentResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedScale;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'media';
+    public static function getNavigationGroup(): ?string
+    {
+        return __('admin.nav.media');
+    }
 
     protected static ?int $navigationSort = 3;
 
@@ -64,7 +67,7 @@ class DocumentResource extends Resource
     public static function table(Table $table): Table
     {
         return $table->columns([
-            TextColumn::make('title.ar')->label(__('admin.fields.title'))->wrap()->searchable(query: fn (Builder $q, string $s) => $q->where('title->ar', 'like', "%$s%")),
+            TextColumn::make('title.ar')->label(__('admin.fields.title'))->wrap()->searchable(query: fn (Builder $query, string $search) => $query->where('title->ar', 'like', "%$search%")),
             TextColumn::make('doc_type')->label(__('admin.documents.type'))->placeholder('—'),
             TextColumn::make('year')->label(__('admin.documents.year'))->sortable()->placeholder('—'),
             Publishing::statusColumn(),

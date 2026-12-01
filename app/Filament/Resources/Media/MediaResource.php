@@ -28,7 +28,10 @@ class MediaResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPhoto;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'media';
+    public static function getNavigationGroup(): ?string
+    {
+        return __('admin.nav.media');
+    }
 
     protected static ?int $navigationSort = 2;
 
@@ -83,7 +86,7 @@ class MediaResource extends Resource
             TextColumn::make('alt_status')->label(__('admin.media.alt'))->state(fn (Media $r) => $r->isImage() ? ($r->tr('alt', 'ar') ? '✓' : __('admin.media.alt_missing')) : '—'),
             TextColumn::make('created_at')->label(__('admin.fields.created_at'))->date('Y-m-d')->sortable(),
         ])->defaultSort('created_at', 'desc')
-            ->modifyQueryUsing(fn ($q) => auth()->user()->can('media.view_private') ? $q : $q->where('disk', 'public'))
+            ->modifyQueryUsing(fn ($query) => auth()->user()->can('media.view_private') ? $query : $query->where('disk', 'public'))
             ->filters([SelectFilter::make('disk')->label(__('admin.media.visibility'))->options(['public' => __('admin.media.public'), 'local' => __('admin.media.private')])])
             ->recordActions([
                 Action::make('open')->label(__('admin.media.open'))->icon(Heroicon::OutlinedArrowTopRightOnSquare)->color('gray')

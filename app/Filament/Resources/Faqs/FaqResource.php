@@ -24,7 +24,10 @@ class FaqResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedQuestionMarkCircle;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'communication';
+    public static function getNavigationGroup(): ?string
+    {
+        return __('admin.nav.communication');
+    }
 
     protected static ?int $navigationSort = 2;
 
@@ -55,7 +58,7 @@ class FaqResource extends Resource
     public static function table(Table $table): Table
     {
         return $table->columns([
-            TextColumn::make('question.ar')->label(__('admin.faqs.question'))->wrap()->searchable(query: fn (Builder $q, string $s) => $q->where('question->ar', 'like', "%$s%")),
+            TextColumn::make('question.ar')->label(__('admin.faqs.question'))->wrap()->searchable(query: fn (Builder $query, string $search) => $query->where('question->ar', 'like', "%$search%")),
             TextColumn::make('group')->label(__('admin.blocks.faq_group'))->placeholder('—'),
             ToggleColumn::make('is_visible')->label(__('admin.blocks.visible'))->disabled(fn () => ! auth()->user()->can('faqs.update')),
             TextColumn::make('en')->label('EN')->state(fn (Faq $r) => $r->en_enabled && $r->hasTranslation('en') ? '✓' : '—'),

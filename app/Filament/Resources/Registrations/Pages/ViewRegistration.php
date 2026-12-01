@@ -14,10 +14,15 @@ class ViewRegistration extends ViewRecord
 {
     protected static string $resource = RegistrationResource::class;
 
+    protected function resolveRecord(int|string $key): \Illuminate\Database\Eloquent\Model
+    {
+        return parent::resolveRecord($key)->load(['statusChanges.user', 'answers', 'consents', 'beneficiary.neighborhood', 'beneficiary.ageGroup', 'decider', 'formVersion', 'registrable']);
+    }
+
     protected function getHeaderActions(): array
     {
         return [
-            RegistrationResource::changeStatusAction()->after(fn () => $this->refreshFormData(['status'])),
+            RegistrationResource::changeStatusAction()->after(fn () => $this->redirect(RegistrationResource::getUrl('view', ['record' => $this->record]))),
             Action::make('notes')->label(__('admin.registrations.edit_notes'))->icon(Heroicon::OutlinedPencilSquare)->color('gray')
                 ->visible(fn () => auth()->user()->can('update', $this->record))
                 ->fillForm(fn () => ['internal_notes' => $this->record->internal_notes])

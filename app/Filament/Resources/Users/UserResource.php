@@ -34,7 +34,10 @@ class UserResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserCircle;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'users';
+    public static function getNavigationGroup(): ?string
+    {
+        return __('admin.nav.users');
+    }
 
     protected static ?int $navigationSort = 1;
 
@@ -91,7 +94,7 @@ class UserResource extends Resource
                 ->state(fn (User $r) => $r->password ? __('admin.users.status_active') : __('admin.users.status_invited'))->badge(),
             TextColumn::make('last_login_at')->label(__('admin.users.last_login'))->since()->placeholder('—'),
         ])->filters([TrashedFilter::make()])
-            ->modifyQueryUsing(fn ($q) => $q->with('roles'))
+            ->modifyQueryUsing(fn ($query) => $query->with('roles'))
             ->recordActions([
                 EditAction::make(),
                 static::inviteAction(),

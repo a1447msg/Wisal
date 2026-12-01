@@ -12,7 +12,10 @@ class SystemStatus extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedServerStack;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'system';
+    public static function getNavigationGroup(): ?string
+    {
+        return __('admin.nav.system');
+    }
 
     protected static ?int $navigationSort = 2;
 

@@ -30,7 +30,10 @@ class MenuItemResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBars3;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'content';
+    public static function getNavigationGroup(): ?string
+    {
+        return __('admin.nav.content');
+    }
 
     protected static ?int $navigationSort = 2;
 
@@ -50,7 +53,7 @@ class MenuItemResource extends Resource
             Section::make()->schema([
                 Radio::make('location')->label(__('admin.menus.location'))->options(['header' => __('admin.menus.header'), 'footer' => __('admin.menus.footer')])->required()->default('header')->inline()->live(),
                 Select::make('parent_id')->label(__('admin.menus.parent'))->helperText(__('admin.menus.parent_help'))
-                    ->relationship('parent', 'id', fn (Builder $q, Get $get, ?MenuItem $record) => $q->whereNull('parent_id')->where('location', $get('location'))->when($record, fn ($q) => $q->whereKeyNot($record->id)))
+                    ->relationship('parent', 'id', fn (Builder $query, Get $get, ?MenuItem $record) => $query->whereNull('parent_id')->where('location', $get('location'))->when($record, fn ($query) => $query->whereKeyNot($record->id)))
                     ->getOptionLabelFromRecordUsing(fn (MenuItem $m) => $m->tr('label', 'ar')),
                 Bilingual::text('label', __('admin.menus.label'), true, 60),
                 Radio::make('link_type')->label(__('admin.menus.link_type'))->options(['page' => __('admin.menus.to_page'), 'url' => __('admin.menus.to_url')])->default('page')->inline()->live(),
@@ -76,7 +79,7 @@ class MenuItemResource extends Resource
             ToggleColumn::make('is_visible')->label(__('admin.blocks.visible'))->disabled(fn () => ! auth()->user()->can('menus.update')),
             TextColumn::make('sort')->label(__('admin.fields.sort'))->sortable(),
         ])->defaultGroup(Group::make('location')->getTitleFromRecordUsing(fn (MenuItem $r) => __('admin.menus.' . $r->location)))
-            ->modifyQueryUsing(fn ($q) => $q->with(['page.parent', 'parent']))
+            ->modifyQueryUsing(fn ($query) => $query->with(['page.parent', 'parent']))
             ->defaultSort('sort')->reorderable('sort')
             ->filters([SelectFilter::make('location')->label(__('admin.menus.location'))->options(['header' => __('admin.menus.header'), 'footer' => __('admin.menus.footer')])])
             ->recordActions([EditAction::make(), DeleteAction::make()]);

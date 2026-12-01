@@ -10,6 +10,11 @@ class ViewBeneficiary extends ViewRecord
 {
     protected static string $resource = BeneficiaryResource::class;
 
+    protected function resolveRecord(int|string $key): \Illuminate\Database\Eloquent\Model
+    {
+        return parent::resolveRecord($key)->load(['registrations.registrable', 'neighborhood', 'ageGroup']);
+    }
+
     protected function getHeaderActions(): array
     {
         return [

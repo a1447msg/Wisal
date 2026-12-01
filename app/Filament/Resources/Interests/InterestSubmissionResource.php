@@ -24,6 +24,8 @@ class InterestSubmissionResource extends Resource
 {
     protected static ?string $model = InterestSubmission::class;
 
+    protected static ?string $slug = 'interests';
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedHandRaised;
 
     protected static string|\UnitEnum|null $navigationGroup = 'registrations';

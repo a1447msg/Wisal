@@ -113,9 +113,9 @@ class RegistrationResource extends Resource
                 Filter::make('created')->schema([
                     DatePicker::make('from')->label(__('admin.fields.from')),
                     DatePicker::make('until')->label(__('admin.fields.until')),
-                ])->query(fn (Builder $q, array $d) => $q
-                    ->when($d['from'] ?? null, fn ($q, $v) => $q->whereDate('created_at', '>=', $v))
-                    ->when($d['until'] ?? null, fn ($q, $v) => $q->whereDate('created_at', '<=', $v))),
+                ])->query(fn (Builder $q, array $data) => $q
+                    ->when($data['from'] ?? null, fn ($q, $v) => $q->whereDate('created_at', '>=', $v))
+                    ->when($data['until'] ?? null, fn ($q, $v) => $q->whereDate('created_at', '<=', $v))),
             ])
             ->recordActions([
                 ViewAction::make(),

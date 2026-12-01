@@ -23,14 +23,14 @@ class AccountGuard
             $current = $target->roles()->pluck('id')->map(fn ($id) => (int) $id)->sort()->values()->all();
             $requested = collect($roleIds)->map(fn ($id) => (int) $id)->sort()->values()->all();
             if ($current !== $requested) {
-                throw ValidationException::withMessages(['data.roles' => __('admin.guard.no_self_role_change')]);
+                throw ValidationException::withMessages(['data.role_ids' => __('admin.guard.no_self_role_change')]);
             }
 
             return;
         }
 
         if ($roles->contains('name', User::SUPER_ADMIN) && ! $actor->isSuperAdmin()) {
-            throw ValidationException::withMessages(['data.roles' => __('admin.guard.only_super_admin_grants_super_admin')]);
+            throw ValidationException::withMessages(['data.role_ids' => __('admin.guard.only_super_admin_grants_super_admin')]);
         }
 
         if (! $actor->isSuperAdmin()) {
@@ -38,7 +38,7 @@ class AccountGuard
             foreach ($roles as $role) {
                 $extra = array_diff($role->permissions->pluck('name')->all(), $actorPermissions);
                 if ($extra !== []) {
-                    throw ValidationException::withMessages(['data.roles' => __('admin.guard.role_exceeds_your_permissions', ['role' => $role->name])]);
+                    throw ValidationException::withMessages(['data.role_ids' => __('admin.guard.role_exceeds_your_permissions', ['role' => $role->name])]);
                 }
             }
         }
@@ -54,17 +54,17 @@ class AccountGuard
     public static function assertCanSetRolePermissions(User $actor, Role $role, array $permissionNames): void
     {
         if ($role->name === User::SUPER_ADMIN) {
-            throw ValidationException::withMessages(['data.permissions' => __('admin.guard.super_admin_role_locked')]);
+            throw ValidationException::withMessages(['data.perm' => __('admin.guard.super_admin_role_locked')]);
         }
         if ($actor->isSuperAdmin()) {
             return;
         }
         if ($actor->hasRole($role->name)) {
-            throw ValidationException::withMessages(['data.permissions' => __('admin.guard.no_edit_own_role')]);
+            throw ValidationException::withMessages(['data.perm' => __('admin.guard.no_edit_own_role')]);
         }
         $extra = array_diff($permissionNames, $actor->getAllPermissions()->pluck('name')->all());
         if ($extra !== []) {
-            throw ValidationException::withMessages(['data.permissions' => __('admin.guard.permissions_exceed_yours')]);
+            throw ValidationException::withMessages(['data.perm' => __('admin.guard.permissions_exceed_yours')]);
         }
     }
 

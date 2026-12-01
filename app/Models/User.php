@@ -21,6 +21,8 @@ class User extends Authenticatable implements FilamentUser, HasName, HasAppAuthe
 
     protected $fillable = ['name', 'email', 'password', 'locale', 'is_active', 'invited_at', 'invited_by', 'last_login_at'];
 
+    protected $attributes = ['is_active' => true, 'locale' => 'ar'];
+
     protected $hidden = ['password', 'remember_token', 'app_authentication_secret', 'app_authentication_recovery_codes'];
 
     protected function casts(): array
